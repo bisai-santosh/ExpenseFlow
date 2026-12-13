@@ -13,7 +13,9 @@ from app.api.v1.auth import router as auth_router
 from app.api.v1.expenses import router as expenses_router
 
 from app.api.v1.categories import router as categories_router
-
+from app.api.v1.dashboard import router as dashboard_router
+from app.api.v1.exports import router as exports_router
+from app.api.v1.ai_insights import router as ai_insights_router
 
 from app.services.expense_service import (
     create_expense,
@@ -31,6 +33,9 @@ app = FastAPI(
 app.include_router(auth_router, prefix = '/api/v1')
 app.include_router(expenses_router, prefix="/api/v1")
 app.include_router(categories_router, prefix="/api/v1")
+app.include_router(dashboard_router, prefix="/api/v1")
+app.include_router(exports_router, prefix="/api/v1")
+app.include_router(ai_insights_router, prefix="/api/v1")
 
 
 @app.get('/health')

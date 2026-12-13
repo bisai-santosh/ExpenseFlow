@@ -1,4 +1,3 @@
-
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
@@ -6,14 +5,20 @@ from app.repositories import category_repository
 
 
 def create_category(db: Session, name: str, current_user):
-    # Normalize whitespace
+    # Remove extra spaces and normalize whitespace
     name = " ".join(name.split())
 
+    if not name:
+        raise HTTPException(
+            status_code=422,
+            detail="Category name cannot be empty"
+        )
 
     categories = category_repository.get_user_categories(
         db, current_user.id
     )
 
+    # Prevent duplicate names, ignoring uppercase/lowercase differences
     if any(c.name.casefold() == name.casefold() for c in categories):
         raise HTTPException(
             status_code=409,
@@ -29,3 +34,37 @@ def get_user_categories(db: Session, current_user):
     return category_repository.get_user_categories(
         db, current_user.id
     )
+
+def update_category(db: Session, category_id: int, name: str, current_user):
+    name = " ".join(name.split())
+
+    if not name:
+        raise HTTPException(status_code=422, detail="Category name cannot be empty")
+
+    category = category_repository.get_category_by_id(
+        db, category_id, current_user.id
+    )
+
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+
+    categories = category_repository.get_user_categories(db, current_user.id)
+
+    if any(
+        c.id != category_id and c.name.casefold() == name.casefold()
+        for c in categories
+    ):
+        raise HTTPException(status_code=409, detail="Category already exists")
+
+    return category_repository.update_category(db, category, name)
+
+
+def delete_category(db: Session, category_id: int, current_user):
+    category = category_repository.get_category_by_id(
+        db, category_id, current_user.id
+    )
+
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+
+    category_repository.delete_category(db, category)

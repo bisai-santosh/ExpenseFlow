@@ -31,3 +31,20 @@ def get_category_by_id(db: Session, category_id: int, user_id: int):
         )
         .first()
     )
+
+def update_category(db: Session, category, name: str):
+    category.name = name
+    db.commit()
+    db.refresh(category)
+    return category
+
+
+def delete_category(db: Session, category):
+    db.delete(category)
+    db.commit()
+
+def create_category_pending(db: Session, user_id: int, name: str):
+    category = Category(user_id=user_id, name=name)
+    db.add(category)
+    db.flush()
+    return category

@@ -29,3 +29,10 @@ class ExpenseUpdate(BaseModel):
     expense_date: date | None = None
     payment_method: str | None = Field(default=None, min_length=1, max_length=30)
     category_id: int | None = None
+
+    
+class BulkExpenseCreate(BaseModel):
+    expenses: list[ExpenseCreate] = Field(
+        min_length=1,
+        max_length=100
+    )

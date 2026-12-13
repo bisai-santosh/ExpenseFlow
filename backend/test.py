@@ -1,9 +1,18 @@
-from app.core.security import password_hash, verify_password
+from app.ai.services.categorization import suggest_category
 
-passs = 'santosh'
+existing_categories = [
+    "Food",
+    "Transportation",
+    "Entertainment",
+    "Shopping"
+]
 
-hashed = password_hash(passs)
+result = suggest_category(
+    description="Petrol for my bike",
+    existing_categories=existing_categories
+)
 
-print('hashed:', hashed)
-print('correct password:', verify_password(passs, hashed))
-print('wrong password:', verify_password('avbc', hashed))
+print(result)
+print("Suggested category:", result.category)
+print("Confidence:", result.confidence)
+print("Reason:", result.reason)
