@@ -1,6 +1,8 @@
 
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from app.repositories import expense_repository
 from app.services.expense_categorization_service import categorize_expense
@@ -8,31 +10,23 @@ from app.services.bulk_expense_categorization_service import (
     categorize_expenses
 )
 
+from app.services.insights_cache_service import (
+    invalidate_spending_insights
+)
 def create_expense(db: Session, expense_data: dict, current_user):
 
-    try:
-        # Set ownership using the authenticated user
-        expense_data["user_id"] = current_user.id
+    expense_data["user_id"] = current_user.id
+    expense_data["category_id"] = category_id
 
-        # Get AI category suggestion
-        category_id = categorize_expense(
-            db=db,
-            user_id=current_user.id,
-            description=expense_data["description"]
-        )
+    expense = expense_repository.create_expense(
+        db,
+        expense_data
+    )
 
-        # Assign category returned by our business logic
-        expense_data["category_id"] = category_id
+    invalidate_spending_insights(current.user_id)
 
-        # Save expense
-        return expense_repository.create_expense(
-            db,
-            expense_data
-        )
+    return expense
 
-    except Exception:
-        db.rollback()
-        raise
 
 def get_user_expenses(
     db: Session,
@@ -124,10 +118,15 @@ def update_expense(
                 detail="Category not found"
             )
 
-    return expense_repository.update_expense(
-        db, expense, update_data
+    updated_expense = expense_repository.update_expense(
+        db,
+        expense,
+        update_data
     )
 
+    invalidate_spending_insights(current_user.id)
+
+    return updated_expense
 
 
 def delete_expense(db: Session, expense_id: int, current_user):
@@ -144,6 +143,7 @@ def delete_expense(db: Session, expense_id: int, current_user):
         )
 
     expense_repository.delete_expense(db, expense)
+    invalidate_spending_insights(current_user.id)
 
     return {"message": "Expense deleted successfully"}
 
@@ -171,10 +171,12 @@ def create_bulk_expenses(
             expense_data["user_id"] = current_user.id
             expense_data["category_id"] = category_id
 
-        return expense_repository.create_bulk_expenses(
+        expenses = expense_repository.create_bulk_expenses(
             db,
             expenses_data
         )
+        invalidate_spending_insights(current_user.id)
+        return expenses
 
     except Exception:
         db.rollback()

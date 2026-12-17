@@ -1,24 +1,27 @@
-
 from google import genai
+from google.genai import types
 
 from app.core.config import settings
-
-# Create one reusable Gemini client
-gemini_client = genai.Client(
-    api_key=settings.GEMINI_API_KEY
-)
-
-GEMINI_MODEL = "gemini-3.1-flash-lite"
-
-
 import time
 import random
 from google.genai.errors import APIError
 
+gemini_client = genai.Client(
+    api_key=settings.GEMINI_API_KEY,
+    http_options=types.HttpOptions(
+        timeout=30000,
+        retry_options=types.HttpRetryOptions(
+            attempts=1
+        )
+    )
+)
+
+GEMINI_MODEL = "gemini-3.1-flash-lite"
+
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
 def generate_content_with_retry(*, model, contents, config):
-    max_attempts = 3
+    max_attempts = 2
 
     for attempt in range(max_attempts):
         try:

@@ -2,8 +2,9 @@
 from sqlalchemy.orm import Session
 from app.models.expense import Expense
 
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from datetime import date
-
 
 def create_expense(db: Session, expense_data: dict):
     expense = Expense(**expense_data)
@@ -12,8 +13,8 @@ def create_expense(db: Session, expense_data: dict):
     db.commit()
     db.refresh(expense)
 
-    return expense
 
+    return expense
 
 def get_user_expenses(
     db: Session,

@@ -3,6 +3,9 @@ from sqlalchemy.orm import Session
 
 from app.repositories import category_repository
 
+from app.services.insights_cache_service import (
+    invalidate_spending_insights
+)
 
 def create_category(db: Session, name: str, current_user):
     # Remove extra spaces and normalize whitespace
@@ -56,8 +59,15 @@ def update_category(db: Session, category_id: int, name: str, current_user):
     ):
         raise HTTPException(status_code=409, detail="Category already exists")
 
-    return category_repository.update_category(db, category, name)
+    updated_category = category_repository.update_category(
+        db,
+        category,
+        name
+    )
 
+    invalidate_spending_insights(current_user.id)
+
+    return updated_category
 
 def delete_category(db: Session, category_id: int, current_user):
     category = category_repository.get_category_by_id(
@@ -68,3 +78,5 @@ def delete_category(db: Session, category_id: int, current_user):
         raise HTTPException(status_code=404, detail="Category not found")
 
     category_repository.delete_category(db, category)
+
+    invalidate_spending_insights(current_user.id)
