@@ -11,10 +11,9 @@ from app.ai.schemas.spending_insights import (
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-def build_cache_key(user_id: int, month: str) -> str:
-    return f"spending_insights:{user_id}:{month}"
-
-
+def build_cache_key(user_id: int, month: str):
+    return f"spending_insights:v2:{user_id}:{month}"
+    
 def get_cached_insights(cache_key: str):
     try:
         cached_data = redis_client.get(cache_key)

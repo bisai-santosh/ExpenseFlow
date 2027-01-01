@@ -12,6 +12,13 @@ from app.ai.services.spending_insights import generate_spending_insights
 from app.ai.services.spending_calculations import (
     calculate_spending_changes
 )
+from app.ai.services.spending_facts import (
+    generate_spending_facts
+)
+
+from app.ai.services.insight_validation import (
+    validate_and_build_insights
+)
 
 from app.services.insights_cache_service import (
     build_cache_key,
@@ -79,39 +86,47 @@ def get_spending_insights(db: Session, current_user):
     # Calculate spending changes
     print("Starting spending calculations...")
 
+    
     spending_changes = calculate_spending_changes(
         current_data=current_data,
         previous_data=previous_data
     )
 
-    print("Calculations completed.")
+    facts = generate_spending_facts(spending_changes)
 
-    # Release database connection
+    print(f"Generated {len(facts)} verified facts")
+
+    # Release the read-only database transaction
     db.rollback()
 
-    print("Calling Gemini...")
     start_time = time.perf_counter()
 
     try:
-        result = generate_spending_insights(
-            current_month_data=current_data,
-            previous_month_data=previous_data,
-            spending_changes=spending_changes
-        )
+        print("Calling Gemini...")
 
+        facts = generate_spending_facts(spending_changes)
+
+        ai_response = generate_spending_insights(facts)
+
+        result = validate_and_build_insights(
+            facts=facts,
+            ai_response=ai_response
+        )
         elapsed = time.perf_counter() - start_time
-        print(f"Gemini completed in {elapsed:.2f} seconds")
+
+        print(f"AI insights completed in {elapsed:.2f}s")
+        print(f"Validated {len(result.insights)} insights")
 
     except Exception as exc:
-        elapsed = time.perf_counter() - start_time
-        print(f"Gemini failed after {elapsed:.2f} seconds: {exc}")
+
+        print(f"AI insights failed: {exc}")
 
         raise HTTPException(
             status_code=503,
             detail="Unable to generate spending insights right now"
-        )
+        ) from exc
 
-    # Store the generated insights in Redis
     cache_insights(cache_key, result)
 
     return result
+
