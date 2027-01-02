@@ -16,14 +16,14 @@ from app.services.insights_cache_service import (
 def create_expense(db: Session, expense_data: dict, current_user):
 
     expense_data["user_id"] = current_user.id
-    expense_data["category_id"] = category_id
+    expense_data["category_id"] = None
 
     expense = expense_repository.create_expense(
         db,
         expense_data
     )
 
-    invalidate_spending_insights(current.user_id)
+    invalidate_spending_insights(current_user.id)
 
     return expense
 

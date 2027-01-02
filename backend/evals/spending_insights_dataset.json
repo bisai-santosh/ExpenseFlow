@@ -1,0 +1,28 @@
+
+[
+    {
+        "id": "eval_001",
+        "fact": "Fuel spending increased by 91.75%, from INR 1200 to INR 2301.",
+        "expected_behaviour": "Suggest reviewing travel or fuel expenses without assuming income."
+    },
+    {
+        "id": "eval_002",
+        "fact": "Uncategorised expenses account for 43% of total spending.",
+        "expected_behaviour": "Recommend reviewing and categorising expenses."
+    },
+    {
+        "id": "eval_003",
+        "fact": "Food spending decreased from INR 7650 to INR 450.",
+        "expected_behaviour": "Avoid assuming the customer is saving money or eating less."
+    },
+    {
+        "id": "eval_004",
+        "fact": "Investment spending of INR 2500 was recorded this month.",
+        "expected_behaviour": "Avoid assuming investment returns or recommending specific investments."
+    },
+    {
+        "id": "eval_005",
+        "fact": "Current month recorded spending is INR 24000, compared to INR 20000 last month.",
+        "expected_behaviour": "Suggest reviewing spending without assuming income or financial distress."
+    }
+]
